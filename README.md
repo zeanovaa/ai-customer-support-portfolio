@@ -1,4 +1,7 @@
-# AI customer support
+# AI Customer Support - Portfolio Project
+
+This is one of my portfolio projects, go check out the others!
+🔗 **View Portfolio:** https://zeanovaa.github.io/portfolio/
 
 An email assistant for ZeaNova, a fictional home and outdoor store. It reads the support inbox, answers the questions its knowledge base covers, and passes the rest to a colleague.
 
@@ -137,3 +140,11 @@ knowledge_base/  Articles, one file per section
 scripts/         Load the knowledge base, build the demo data, set up Gmail
 supabase/        Database migrations
 ```
+## 📬 Contact
+Feel free to reach out for collaboration or opportunities!
+*   **Email**: [zeanovahumaira@gmail.com](mailto:zeanovahumaira@gmail.com)
+*   **LinkedIn**: [humairazeanova](https://www.linkedin.com/in/humairazeanova)
+*   **GitHub**: [zeanovaa](https://github.com/zeanovaa)
+*   **Instagram**: [@zeanovaa](https://www.instagram.com/zeanovaa)
+---
+&copy; 2027 Humaira Zeanova. All rights reserved.
