@@ -98,12 +98,12 @@ def get_section(section: str) -> list[dict]:
             (section,),
         ).fetchall()
 
-def list_events(limit: int = 100) -> list[dict]:
+def list_events(limit: int = 500) -> list[dict]:
     with connect() as conn:
         return conn.execute("select * from events order by id desc limit %s", (limit,)).fetchall()
 
 
-def list_tickets(limit: int = 100) -> list[dict]:
+def list_tickets(limit: int = 500) -> list[dict]:
     with connect() as conn:
         return conn.execute(
             "select * from tickets order by updated_at desc limit %s", (limit,)
@@ -111,9 +111,19 @@ def list_tickets(limit: int = 100) -> list[dict]:
 
 
 def list_messages(ticket_id: int) -> list[dict]:
+    """Return the conversation, with the AI's decision next to each customer email."""
     with connect() as conn:
         return conn.execute(
-            "select * from messages where ticket_id = %s order by id", (ticket_id,)
+            """
+            select messages.*, events.result as decision
+            from messages
+            left join events
+              on events.gmail_message_id = messages.gmail_message_id
+              and messages.direction = 'in'
+            where messages.ticket_id = %s
+            order by messages.id
+            """,
+            (ticket_id,),
         ).fetchall()
 
 

@@ -1,3 +1,4 @@
+import json
 import logging
 import secrets
 from pathlib import Path
@@ -15,6 +16,7 @@ from app.poller import poll_once
 logger = logging.getLogger(__name__)
 app = FastAPI(title="AI customer support")
 security = HTTPBasic(auto_error=False)
+EVAL_SUMMARY = Path(__file__).resolve().parent / "data" / "eval_summary.json"
 
 
 def require_login(credentials: HTTPBasicCredentials | None = Depends(security)) -> None:
@@ -73,6 +75,14 @@ def update_entry(entry_id: int, update: EntryUpdate) -> dict:
         logger.exception("Could not index entry %s", entry_id)
         raise HTTPException(status_code=502, detail="Saved, but the search index was not updated. Save again.")
     return entry
+
+
+@api.get("/evals")
+def evals() -> list[dict]:
+    """Return the test results that evals.compare wrote."""
+    if not EVAL_SUMMARY.exists():
+        return []
+    return json.loads(EVAL_SUMMARY.read_text(encoding="utf-8"))
 
 
 @api.post("/poll")

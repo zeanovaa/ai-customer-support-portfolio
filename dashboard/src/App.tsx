@@ -1,48 +1,40 @@
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { isLoggedIn, logout } from "@/lib/api"
-import { EventsPage } from "@/pages/events"
+import { useEffect, useState } from "react"
+import { Layout } from "@/components/layout"
+import { isLoggedIn, onSignedOut } from "@/lib/api"
+import { useRoute } from "@/lib/route"
+import { ActivityPage } from "@/pages/activity"
+import { EvalsPage } from "@/pages/evals"
 import { KnowledgeBasePage } from "@/pages/knowledge-base"
 import { LoginPage } from "@/pages/login"
+import { OverviewPage } from "@/pages/overview"
 import { TicketsPage } from "@/pages/tickets"
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(isLoggedIn())
+  const { page, id } = useRoute()
+
+  useEffect(() => onSignedOut(() => setLoggedIn(false)), [])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
 
   if (!loggedIn) {
     return <LoginPage onLogin={() => setLoggedIn(true)} />
   }
 
-  function logOut() {
-    logout()
-    setLoggedIn(false)
-  }
-
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">ZeaNova Support</h1>
-        <Button variant="outline" onClick={logOut}>
-          Log out
-        </Button>
-      </header>
-      <Tabs defaultValue="events">
-        <TabsList>
-          <TabsTrigger value="events">Events</TabsTrigger>
-          <TabsTrigger value="tickets">Tickets</TabsTrigger>
-          <TabsTrigger value="knowledge-base">Knowledge base</TabsTrigger>
-        </TabsList>
-        <TabsContent value="events" className="mt-4">
-          <EventsPage />
-        </TabsContent>
-        <TabsContent value="tickets" className="mt-4">
-          <TicketsPage />
-        </TabsContent>
-        <TabsContent value="knowledge-base" className="mt-4">
-          <KnowledgeBasePage />
-        </TabsContent>
-      </Tabs>
-    </div>
+    <Layout page={page}>
+      {page === "tickets" ? (
+        <TicketsPage selectedId={id} />
+      ) : page === "knowledge-base" ? (
+        <KnowledgeBasePage selectedId={id} />
+      ) : page === "evals" ? (
+        <EvalsPage />
+      ) : page === "activity" ? (
+        <ActivityPage />
+      ) : (
+        <OverviewPage />
+      )}
+    </Layout>
   )
 }
