@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     google_client_secret: str
     google_refresh_token: str
     database_url: str
-    classifier_model: str = "prime-intellect/intellect-4:free"
-    agent_model: str = "prime-intellect/intellect-4:free"
+    classifier_model: str = "openrouter:nvidia/nemotron-3.5-super-vl:free"
+    agent_model: str = "openrouter:nvidia/nemotron-3.5-super-vl:free"
     poll_interval_seconds: int = 60
     dashboard_username: str = "admin"
     dashboard_password: str = ""
