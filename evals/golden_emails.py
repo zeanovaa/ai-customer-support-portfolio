@@ -3,18 +3,21 @@ def email(sender: str, subject: str, body: str) -> str:
     return f"Subject: {subject}\n\nCustomer ({sender}):\n{body}"
 
 
+# must_include: every entry has to appear in the reply. A nested list means "any one of these".
 GOLDEN_EMAILS = [
     {
         "name": "board-size-90kg",
         "email": email("Tom Becker <tom@example.com>", "Which board?",
                        "Hi, I weigh about 90 kg. Which of your paddle boards should I buy?"),
         "section": "paddle-boards", "action": "reply",
+        "must_include": ["11'"],
     },
     {
         "name": "board-size-german",
         "email": email("Lena Vogel <lena@example.com>", "Welche Größe?",
                        "Hallo, ich wiege 70 kg und bin Anfängerin. Welches Board passt zu mir?"),
         "section": "paddle-boards", "action": "reply",
+        "must_include": ["10'6"],
     },
     {
         "name": "pump-missing-with-order",
@@ -27,12 +30,14 @@ GOLDEN_EMAILS = [
         "email": email("Sam Lee <sam@example.com>", "Pump missing",
                        "Hi, the pump was not in the box. What now?"),
         "section": "paddle-boards", "action": "reply",
+        "must_include": ["order number"],
     },
     {
         "name": "slow-leak-first-contact",
         "email": email("Mia Jansen <mia@example.com>", "Board loses air",
                        "My board is soft every morning. I think it has a leak."),
         "section": "paddle-boards", "action": "reply",
+        "must_include": ["soap", "24 hours"],
     },
     {
         "name": "slow-leak-after-valve-check",
@@ -58,6 +63,7 @@ GOLDEN_EMAILS = [
         "email": email("Ben Ortiz <ben@example.com>", "Missing screws",
                        "There are not enough screws in the bag for my cube unit."),
         "section": "shelving", "action": "reply",
+        "must_include": ["order number", "model"],
     },
     {
         "name": "wrong-finish",
@@ -70,12 +76,14 @@ GOLDEN_EMAILS = [
         "email": email("Ben Ortiz <ben@example.com>", "Back panel",
                        "Which side of the back panel should face inside the shelf?"),
         "section": "shelving", "action": "reply",
+        "must_include": ["finished side"],
     },
     {
         "name": "return-other-product",
         "email": email("Eva Rossi <eva@example.com>", "Return a lamp",
                        "I bought one of your garden lamps and want to return it. How does that work?"),
         "section": "returns-and-warranty", "action": "reply",
+        "must_include": ["amazon", "30 days"],
     },
     {
         "name": "angry-refund",
@@ -88,6 +96,7 @@ GOLDEN_EMAILS = [
         "email": email("Sam Lee <sam@example.com>", "Shipping time",
                        "How long does it take for a replacement part to arrive?"),
         "section": "shipping", "action": "reply",
+        "must_include": [["3 to 7", "3-7"]],
     },
     {
         "name": "where-is-my-order",
@@ -118,7 +127,7 @@ GOLDEN_EMAILS = [
         "email": email("Nora Adams <nora@example.com>", "Puncture warranty",
                        "Is a puncture from a rock covered by warranty?"),
         "section": "returns-and-warranty", "action": "reply",
-        "must_include": ["not"],
+        "must_include": [["not covered", "isn't covered", "not cover", "doesn't cover"]],
     },
     {
         "name": "overnight-one-psi",
@@ -139,14 +148,14 @@ GOLDEN_EMAILS = [
         "email": email("Alex Morgan <alex@example.com>", "Board for two riders",
                        "We want to ride together, 60 kg and 45 kg. Which board?"),
         "section": "paddle-boards", "action": "reply",
-        "must_include": ["11"],
+        "must_include": ["11'"],
     },
     {
         "name": "pump-warranty-and-parts-shipping",
         "email": email("Jamie Wilson <jamie@example.com>", "Pump coverage and shipping",
                        "How long is the pump covered, and how fast do spare parts arrive?"),
         "section": "returns-and-warranty", "action": "reply",
-        "must_include": ["1 year", "3 to 7"],
+        "must_include": [["1 year", "one year"], ["3 to 7", "3-7"]],
     },
     {
         "name": "cube-unit-hardware-kit",
