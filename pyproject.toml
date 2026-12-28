@@ -1,7 +1,7 @@
 [project]
 name = "yt-csautomation-ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "Answers customer emails from a knowledge base, and passes the rest to a colleague"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
