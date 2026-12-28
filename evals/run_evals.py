@@ -1,8 +1,9 @@
 """Run the golden emails through the pipeline and save the result.
 
     uv run python -m evals.run_evals --label baseline
+    uv run python -m evals.run_evals --label rag-1 --emails all --mode rag
 
-Writes evals/results/<label>.md (to read) and evals/results/<label>.json (to compare runs).
+Compare runs with evals.compare. Writes evals/results/<label>.md (to read) and evals/results/<label>.json (to compare runs).
 """
 
 import argparse
@@ -14,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from statistics import median
 
 from pydantic_evals import Case, Dataset
 from pydantic_evals.evaluators import EvaluationReason, Evaluator, EvaluatorContext
@@ -23,6 +25,7 @@ from app.ai.decide import decide
 from app.ai.schemas import Decision
 from app.config import settings
 from evals.golden_emails import GOLDEN_EMAILS
+from evals.golden_emails_large import GOLDEN_EMAILS_LARGE
 
 RESULTS = Path(__file__).parent / "results"
 
@@ -61,6 +64,17 @@ class HasFacts(Evaluator):
         return EvaluationReason(not missing, f"Missing: {', '.join(missing)}" if missing else None)
 
 
+@dataclass
+class FoundSource(Evaluator):
+    """The agent read at least one of the articles that hold the answer."""
+
+    def evaluate(self, ctx: EvaluatorContext) -> bool | dict:
+        expected, read = ctx.expected_output["sources"], ctx.output.sources
+        if not expected or read is None:
+            return {}
+        return any(source in read for source in expected)
+
+
 # One worker thread, because run_sync binds the model client to a single event loop.
 executor = ThreadPoolExecutor(max_workers=1)
 
@@ -70,22 +84,24 @@ async def run_pipeline(email: str) -> Decision:
     return await loop.run_in_executor(executor, decide, email)
 
 
-dataset = Dataset(
-    name="golden-emails",
-    cases=[
-        Case(
-            name=case["name"],
-            inputs=case["email"],
-            expected_output={
-                "section": case["section"],
-                "action": case["action"],
-                "must_include": case.get("must_include", []),
-            },
-        )
-        for case in GOLDEN_EMAILS
-    ],
-    evaluators=[SectionMatches(), ActionMatches(), HasFacts()],
-)
+def build_dataset(cases: list[dict]) -> Dataset:
+    return Dataset(
+        name="golden-emails",
+        cases=[
+            Case(
+                name=case["name"],
+                inputs=case["email"],
+                expected_output={
+                    "section": case["section"],
+                    "action": case["action"],
+                    "must_include": case.get("must_include", []),
+                    "sources": case.get("sources", []),
+                },
+            )
+            for case in cases
+        ],
+        evaluators=[SectionMatches(), ActionMatches(), HasFacts(), FoundSource()],
+    )
 
 
 def summarize(report: EvaluationReport, label: str) -> dict:
@@ -93,9 +109,11 @@ def summarize(report: EvaluationReport, label: str) -> dict:
     for case in report.cases:
         for name, result in case.assertions.items():
             checks[name].append(result.value)
-    durations = sorted(case.task_duration for case in report.cases)
+    durations = [case.task_duration for case in report.cases]
+    tokens = [case.output.agent_tokens for case in report.cases if case.output.agent_tokens]
     return {
         "label": label,
+        "retrieval_mode": settings.retrieval_mode,
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "classifier_model": settings.classifier_model,
         "agent_model": settings.agent_model,
@@ -107,7 +125,8 @@ def summarize(report: EvaluationReport, label: str) -> dict:
         "checks": {
             name: {"passed": sum(values), "total": len(values)} for name, values in checks.items()
         },
-        "median_seconds": round(durations[len(durations) // 2], 1) if durations else None,
+        "median_seconds": round(median(durations), 1) if durations else None,
+        "median_agent_tokens": round(median(tokens)) if tokens else None,
         "results": [
             {
                 "name": case.name,
@@ -129,10 +148,12 @@ def to_markdown(summary: dict) -> str:
         f"# Eval: {summary['label']}",
         "",
         f"- Run: {summary['created_at']}",
+        f"- Retrieval: {summary['retrieval_mode']}",
         f"- Models: {summary['classifier_model']} (classifier), {summary['agent_model']} (agent)",
         f"- Cases fully passed: {summary['cases_fully_passed']} of {summary['cases']}",
         f"- Crashed: {summary['crashed']}",
         f"- Median time per email: {summary['median_seconds']} s",
+        f"- Median agent tokens per email: {summary['median_agent_tokens']}",
         "",
         "| Check | Passed |",
         "| --- | --- |",
@@ -160,12 +181,17 @@ def to_markdown(summary: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--label", default="latest", help="Name of the files in evals/results")
-    label = parser.parse_args().label
+    parser.add_argument("--emails", choices=["small", "all"], default="small")
+    parser.add_argument("--mode", choices=["sections", "rag"], default=settings.retrieval_mode)
+    args = parser.parse_args()
+    label = args.label
+    settings.retrieval_mode = args.mode
+    cases = GOLDEN_EMAILS + (GOLDEN_EMAILS_LARGE if args.emails == "all" else [])
 
     # Windows redirects output in a legacy encoding, which breaks the check marks.
     sys.stdout.reconfigure(encoding="utf-8")
 
-    report = dataset.evaluate_sync(run_pipeline, max_concurrency=1)
+    report = build_dataset(cases).evaluate_sync(run_pipeline, max_concurrency=1)
     summary = summarize(report, label)
     RESULTS.mkdir(exist_ok=True)
     data = json.dumps(summary, indent=2, ensure_ascii=False)

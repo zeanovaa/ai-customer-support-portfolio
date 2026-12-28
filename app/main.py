@@ -1,3 +1,4 @@
+import logging
 import secrets
 from pathlib import Path
 
@@ -7,9 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app import db
+from app.ai import retrieval
 from app.config import settings
 from app.poller import poll_once
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="AI customer support")
 security = HTTPBasic(auto_error=False)
 
@@ -63,6 +66,12 @@ def update_entry(entry_id: int, update: EntryUpdate) -> dict:
     entry = db.update_knowledge_base_entry(entry_id, update.title, update.content)
     if entry is None:
         raise HTTPException(status_code=404, detail="Entry not found")
+    # Keep the search index in step with the text. The edit itself is already saved.
+    try:
+        retrieval.index_entries([entry])
+    except Exception:
+        logger.exception("Could not index entry %s", entry_id)
+        raise HTTPException(status_code=502, detail="Saved, but the search index was not updated. Save again.")
     return entry
 
 

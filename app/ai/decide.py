@@ -1,4 +1,4 @@
-from app.ai.agent import write_reply
+from app.ai.agent import Research, write_reply
 from app.ai.classifier import classify
 from app.ai.rules import CUSTOMER_STEPS, resolve_issue
 from app.ai.schemas import Decision
@@ -7,6 +7,7 @@ from app.ai.schemas import Decision
 def decide(thread: str, has_attachments: bool = False) -> Decision:
     """Run the AI steps for one email thread. The models propose, this function decides."""
     classification = classify(thread)
+    research: Research | None = None
 
     def escalate(reason: str, proposed_action: str | None = None) -> Decision:
         return Decision(
@@ -15,6 +16,8 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
             reply=classification.acknowledgement,
             reason=reason,
             proposed_action=proposed_action,
+            sources=research.sources if research else None,
+            agent_tokens=research.tokens if research else None,
         )
 
     if has_attachments:
@@ -22,7 +25,7 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
     if classification.needs_human:
         return escalate(classification.reason)
 
-    answer = write_reply(thread, classification.section)
+    answer, research = write_reply(thread, classification.section)
     if answer.action == "escalate":
         return escalate(answer.reasoning)
     if not answer.enough_information:
@@ -39,4 +42,6 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
         section=classification.section,
         reply=answer.reply,
         reason=answer.reasoning,
+        sources=research.sources,
+        agent_tokens=research.tokens,
     )

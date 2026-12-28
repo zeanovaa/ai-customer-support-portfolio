@@ -2,7 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Section = Literal["paddle-boards", "shelving", "returns-and-warranty", "shipping", "other"]
+Section = Literal[
+    "paddle-boards", "shelving", "garden-lighting", "returns-and-warranty", "shipping", "other"
+]
 
 
 class Classification(BaseModel):
@@ -48,3 +50,7 @@ class Decision(BaseModel):
     reply: str
     reason: str
     proposed_action: str | None = None
+    sources: list[str] | None = Field(
+        default=None, description="Articles the agent read, as section/title. None when it did not run"
+    )
+    agent_tokens: int | None = None

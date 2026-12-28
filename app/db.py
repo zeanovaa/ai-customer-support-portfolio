@@ -131,3 +131,24 @@ def update_knowledge_base_entry(entry_id: int, title: str, content: str) -> dict
             """,
             (title, content, entry_id),
         ).fetchone()
+
+
+def get_entries(entry_ids: list[int]) -> list[dict]:
+    """Return knowledge base entries in the order of the given ids."""
+    with connect() as conn:
+        return conn.execute(
+            """
+            select * from knowledge_base where id = any(%s)
+            order by array_position(%s::bigint[], id)
+            """,
+            (entry_ids, entry_ids),
+        ).fetchall()
+
+
+def delete_other_chunks(entry_ids: list[int], keep_ids: list[str]) -> None:
+    """Remove search chunks of these entries, except the ones just written."""
+    with connect() as conn:
+        conn.execute(
+            "delete from kb_chunks where entry_id = any(%s) and langchain_id <> all(%s::uuid[])",
+            (entry_ids, keep_ids),
+        )

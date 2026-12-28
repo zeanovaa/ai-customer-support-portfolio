@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from app import db
+from app.ai import retrieval
 
 
 def parse(path: Path) -> list[tuple[str, str, str]]:
@@ -25,3 +26,5 @@ with db.connect() as conn:
                 (section, title, content),
             )
         print(f"{path.stem}: {len(rows)} entries")
+
+print(f"Search index: {retrieval.index_entries(db.list_knowledge_base())} chunks")

@@ -10,6 +10,7 @@ Read the email thread and classify the latest customer message.
 Sections:
 - paddle-boards: inflatable paddle boards, sizes, inflation, leaks, fins, pumps, paddles, leashes
 - shelving: flat-pack bookcases and cube units, assembly, panels, hardware, finishes
+- garden-lighting: solar path lights, lanterns, string lights, batteries, charging
 - returns-and-warranty: returns, refunds, and warranty for any product
 - shipping: delivery, tracking, and shipping of replacement parts
 - other: anything else
