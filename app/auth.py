@@ -13,8 +13,8 @@ SESSION_SECONDS = 12 * 60 * 60
 MAX_ATTEMPTS = 10
 ATTEMPT_WINDOW_SECONDS = 15 * 60
 
-# Without SESSION_SECRET everybody has to log in again after a restart.
-_secret = settings.session_secret or secrets.token_hex(32)
+# Every server has to use the same key. The database address is secret too, and always set.
+_secret = settings.session_secret or settings.database_url
 _attempts: deque[float] = deque()
 
 

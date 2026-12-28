@@ -5,22 +5,30 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi[standard]>=0.169.1",
-    "google-api-python-client>=2.204.1",
-    "google-auth>=2.63.7",
+    "fastapi>=0.169.1",
     "langchain-openai>=1.8.11",
     "langchain-postgres>=0.0.19",
     "langchain-text-splitters>=1.2.0",
     "psycopg[binary]>=3.3.11",
-    "pydantic-ai-slim[openrouter]>=2.84.0",
     "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.5",
 ]
 
 [dependency-groups]
+# The web server and the email bot, for your own computer and Docker.
+# Vercel brings its own server and does not run the bot, so it leaves these out to stay small.
+local = [
+    "fastapi[standard]>=0.169.1",
+    "google-api-python-client>=2.204.1",
+    "google-auth>=2.63.7",
+    "pydantic-ai-slim[openrouter]>=2.84.0",
+]
 dev = [
     "google-auth-oauthlib>=1.6.0",
     "ipykernel>=7.4.0",
     "nest-asyncio>=1.6.0",
     "pydantic-evals>=2.84.0",
 ]
+
+[tool.uv]
+default-groups = ["dev", "local"]
