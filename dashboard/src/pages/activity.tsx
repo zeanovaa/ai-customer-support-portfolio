@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { api, useApi } from "@/lib/api"
 import { formatDate, plural } from "@/lib/format"
+import { useSession } from "@/lib/session"
 import type { SupportEvent } from "@/lib/types"
 
 export function ActivityPage() {
   const { data, error, loading, reload } = useApi<SupportEvent[]>("/events")
+  const { can_check_inbox } = useSession()
   const [checking, setChecking] = useState(false)
   const [message, setMessage] = useState("")
 
@@ -39,21 +41,23 @@ export function ActivityPage() {
         title="Activity"
         description="Every email the system picked up, and what happened to it."
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <p
-            role="status"
-            className="text-sm text-muted-foreground empty:hidden"
-          >
-            {message}
-          </p>
-          <Button onClick={checkInbox} disabled={checking}>
-            <RefreshCw
-              className={checking ? "motion-safe:animate-spin" : ""}
-              aria-hidden
-            />
-            {checking ? "Checking…" : "Check inbox now"}
-          </Button>
-        </div>
+        {can_check_inbox && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              role="status"
+              className="text-sm text-muted-foreground empty:hidden"
+            >
+              {message}
+            </p>
+            <Button onClick={checkInbox} disabled={checking}>
+              <RefreshCw
+                className={checking ? "motion-safe:animate-spin" : ""}
+                aria-hidden
+              />
+              {checking ? "Checking…" : "Check inbox now"}
+            </Button>
+          </div>
+        )}
       </PageHeader>
       <Card className="gap-0 py-0">
         {error ? (

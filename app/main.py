@@ -1,33 +1,24 @@
 import json
 import logging
-import secrets
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import db
-from app.ai import retrieval
+from app import db, demo
+from app.auth import is_logged_in, log_in, log_out, require_login
 from app.config import settings
-from app.poller import poll_once
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="AI customer support")
-security = HTTPBasic(auto_error=False)
+api = APIRouter(prefix="/api")
 EVAL_SUMMARY = Path(__file__).resolve().parent / "data" / "eval_summary.json"
 
 
-def require_login(credentials: HTTPBasicCredentials | None = Depends(security)) -> None:
-    valid = (
-        credentials is not None
-        and settings.dashboard_password != ""
-        and secrets.compare_digest(credentials.username.encode(), settings.dashboard_username.encode())
-        and secrets.compare_digest(credentials.password.encode(), settings.dashboard_password.encode())
-    )
-    if not valid:
-        raise HTTPException(status_code=401, detail="Wrong username or password")
+class Login(BaseModel):
+    username: str
+    password: str
 
 
 class EntryUpdate(BaseModel):
@@ -35,46 +26,48 @@ class EntryUpdate(BaseModel):
     content: str
 
 
-api = APIRouter(prefix="/api", dependencies=[Depends(require_login)])
+@api.get("/session")
+def session(request: Request) -> dict:
+    logged_in = is_logged_in(request)
+    return {
+        "logged_in": logged_in,
+        "can_check_inbox": logged_in and settings.google_refresh_token != "",
+    }
 
 
-@api.get("/login")
-def login() -> dict:
+@api.post("/login")
+def login(credentials: Login, request: Request, response: Response) -> dict:
+    log_in(request, response, credentials.username, credentials.password)
     return {"ok": True}
 
 
+@api.post("/logout")
+def logout(response: Response) -> dict:
+    log_out(response)
+    return {"ok": True}
+
+
+# Visitors get invented data here. Only a login reads the real tickets.
+
+
 @api.get("/events")
-def events() -> list[dict]:
-    return db.list_events()
+def events(logged_in: bool = Depends(is_logged_in)) -> list[dict]:
+    return db.list_events() if logged_in else demo.list_events()
 
 
 @api.get("/tickets")
-def tickets() -> list[dict]:
-    return db.list_tickets()
+def tickets(logged_in: bool = Depends(is_logged_in)) -> list[dict]:
+    return db.list_tickets() if logged_in else demo.list_tickets()
 
 
 @api.get("/tickets/{ticket_id}/messages")
-def ticket_messages(ticket_id: int) -> list[dict]:
-    return db.list_messages(ticket_id)
+def ticket_messages(ticket_id: int, logged_in: bool = Depends(is_logged_in)) -> list[dict]:
+    return db.list_messages(ticket_id) if logged_in else demo.list_messages(ticket_id)
 
 
 @api.get("/knowledge-base")
-def knowledge_base() -> list[dict]:
-    return db.list_knowledge_base()
-
-
-@api.put("/knowledge-base/{entry_id}")
-def update_entry(entry_id: int, update: EntryUpdate) -> dict:
-    entry = db.update_knowledge_base_entry(entry_id, update.title, update.content)
-    if entry is None:
-        raise HTTPException(status_code=404, detail="Entry not found")
-    # Keep the search index in step with the text. The edit itself is already saved.
-    try:
-        retrieval.index_entries([entry])
-    except Exception:
-        logger.exception("Could not index entry %s", entry_id)
-        raise HTTPException(status_code=502, detail="Saved, but the search index was not updated. Save again.")
-    return entry
+def knowledge_base(logged_in: bool = Depends(is_logged_in)) -> list[dict]:
+    return db.list_knowledge_base() if logged_in else demo.list_knowledge_base()
 
 
 @api.get("/evals")
@@ -85,8 +78,30 @@ def evals() -> list[dict]:
     return json.loads(EVAL_SUMMARY.read_text(encoding="utf-8"))
 
 
-@api.post("/poll")
+@api.put("/knowledge-base/{entry_id}", dependencies=[Depends(require_login)])
+def update_entry(entry_id: int, update: EntryUpdate) -> dict:
+    # Imported here because it is slow to load, and visitors never need it.
+    from app.ai import retrieval
+
+    entry = db.update_knowledge_base_entry(entry_id, update.title, update.content)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    demo.refresh_knowledge_base()
+    # Keep the search index in step with the text. The edit itself is already saved.
+    try:
+        retrieval.index_entries([entry])
+    except Exception:
+        logger.exception("Could not index entry %s", entry_id)
+        raise HTTPException(status_code=502, detail="Saved, but the search index was not updated. Save again.")
+    return entry
+
+
+@api.post("/poll", dependencies=[Depends(require_login)])
 def poll() -> dict:
+    if not settings.google_refresh_token:
+        raise HTTPException(status_code=503, detail="This server has no access to the inbox.")
+    from app.poller import poll_once
+
     return {"messages": poll_once()}
 
 

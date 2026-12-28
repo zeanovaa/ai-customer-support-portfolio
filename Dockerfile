@@ -18,4 +18,5 @@ COPY app ./app
 COPY --from=dashboard /dashboard/dist ./dashboard/dist
 ENV PATH="/app/.venv/bin:$PATH"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+# Render sets PORT. Docker Compose uses 8080.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

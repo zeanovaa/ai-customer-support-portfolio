@@ -1,8 +1,12 @@
+export type Session = {
+  logged_in: boolean
+  can_check_inbox: boolean
+}
+
 export type TicketStatus = "open" | "answered" | "escalated"
 
 export type SupportEvent = {
   id: number
-  gmail_message_id: string
   status: "processing" | "processed" | "skipped" | "failed"
   attempts: number
   error: string | null

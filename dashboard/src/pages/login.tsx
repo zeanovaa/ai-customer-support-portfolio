@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { api, logout, saveLogin } from "@/lib/api"
+import { api } from "@/lib/api"
 
 export function LoginPage({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState("")
@@ -14,12 +14,13 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
     event.preventDefault()
     setBusy(true)
     setError("")
-    saveLogin(username, password)
     try {
-      await api("/login")
+      await api("/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      })
       onLogin()
     } catch (reason) {
-      logout()
       setError((reason as Error).message)
     } finally {
       setBusy(false)
@@ -66,6 +67,12 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
           <Button type="submit" size="lg" disabled={busy}>
             {busy ? "Logging in…" : "Log in"}
           </Button>
+          <a
+            href="#overview"
+            className="text-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            Back to the demo
+          </a>
         </form>
       </div>
     </main>

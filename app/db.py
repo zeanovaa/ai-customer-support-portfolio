@@ -6,7 +6,7 @@ from app.config import settings
 
 
 def connect() -> psycopg.Connection:
-    return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
+    return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row, connect_timeout=10)
 
 
 def start_event(gmail_message_id: str) -> dict | None:

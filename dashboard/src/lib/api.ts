@@ -1,24 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
 
-const KEY = "dashboard-login"
-const SIGNED_OUT = "dashboard-signed-out"
+const SESSION_ENDED = "session-ended"
 
-export function saveLogin(username: string, password: string) {
-  sessionStorage.setItem(KEY, btoa(`${username}:${password}`))
-}
-
-export function logout() {
-  sessionStorage.removeItem(KEY)
-  window.dispatchEvent(new Event(SIGNED_OUT))
-}
-
-export function isLoggedIn() {
-  return sessionStorage.getItem(KEY) !== null
-}
-
-export function onSignedOut(callback: () => void) {
-  window.addEventListener(SIGNED_OUT, callback)
-  return () => window.removeEventListener(SIGNED_OUT, callback)
+export function onSessionEnded(callback: () => void) {
+  window.addEventListener(SESSION_ENDED, callback)
+  return () => window.removeEventListener(SESSION_ENDED, callback)
 }
 
 async function errorMessage(response: Response) {
@@ -39,16 +25,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       ...init,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Basic ${sessionStorage.getItem(KEY) ?? ""}`,
         ...init.headers,
       },
     })
   } catch {
     throw new Error("The server cannot be reached.")
   }
-  if (response.status === 401) {
-    logout()
-    throw new Error("Wrong username or password")
+  if (response.status === 401 && path !== "/login") {
+    // Ask the server again who we are, for example after the login expired.
+    window.dispatchEvent(new Event(SESSION_ENDED))
   }
   if (!response.ok) {
     throw new Error(await errorMessage(response))

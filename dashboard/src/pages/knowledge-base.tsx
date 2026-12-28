@@ -8,9 +8,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { api, useApi } from "@/lib/api"
 import { formatDate, label, plural } from "@/lib/format"
+import { useSession } from "@/lib/session"
 import type { Entry } from "@/lib/types"
 
 function Article({ entry, onSaved }: { entry: Entry; onSaved: () => void }) {
+  const { logged_in } = useSession()
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(entry.title)
   const [content, setContent] = useState(entry.content)
@@ -89,16 +91,18 @@ function Article({ entry, onSaved }: { entry: Entry; onSaved: () => void }) {
               <h2 className="text-lg leading-snug font-semibold text-balance">
                 {entry.title}
               </h2>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setMessage("")
-                  setEditing(true)
-                }}
-              >
-                <Pencil aria-hidden />
-                Edit
-              </Button>
+              {logged_in && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setMessage("")
+                    setEditing(true)
+                  }}
+                >
+                  <Pencil aria-hidden />
+                  Edit
+                </Button>
+              )}
             </div>
             <p className="mt-0.5 text-muted-foreground">
               {label(entry.section)}, updated {formatDate(entry.updated_at)}
@@ -204,7 +208,7 @@ export function KnowledgeBasePage({
           <Article key={selected.id} entry={selected} onSaved={reload} />
         ) : (
           <Card className="max-lg:hidden">
-            <Notice>Choose an article to read or edit it.</Notice>
+            <Notice>Choose an article to read it.</Notice>
           </Card>
         )}
       </div>

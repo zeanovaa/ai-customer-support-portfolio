@@ -8,9 +8,10 @@ load_dotenv()
 
 
 class Settings(BaseSettings):
-    google_client_id: str
-    google_client_secret: str
-    google_refresh_token: str
+    # Only the email bot needs these. The public dashboard runs without them.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_refresh_token: str = ""
     database_url: str
     classifier_model: str = "openrouter:nvidia/nemotron-3.5-super-vl:free"
     agent_model: str = "openrouter:nvidia/nemotron-3.5-super-vl:free"
@@ -21,6 +22,7 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     dashboard_username: str = "admin"
     dashboard_password: str = ""
+    session_secret: str = ""
 
 
 settings = Settings()

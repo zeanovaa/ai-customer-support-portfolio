@@ -4,13 +4,14 @@ import {
   ChartNoAxesColumn,
   FlaskConical,
   Inbox,
+  LogIn,
   LogOut,
   Moon,
   Sun,
 } from "lucide-react"
 import { type ReactNode, useEffect, useRef } from "react"
 import { useTheme } from "@/components/theme-provider"
-import { logout } from "@/lib/api"
+import { useSession } from "@/lib/session"
 
 const PAGES = [
   { id: "overview", label: "Overview", icon: ChartNoAxesColumn },
@@ -19,6 +20,9 @@ const PAGES = [
   { id: "evals", label: "Quality", icon: FlaskConical },
   { id: "activity", label: "Activity", icon: Activity },
 ]
+
+// Visitors see invented data on these pages.
+const SAMPLE_PAGES = ["overview", "tickets", "activity"]
 
 const item =
   "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-foreground"
@@ -43,6 +47,26 @@ function ThemeButton() {
   )
 }
 
+function SessionButton() {
+  const { logged_in, logOut } = useSession()
+  return logged_in ? (
+    <button
+      type="button"
+      className={item}
+      onClick={logOut}
+      aria-label="Log out"
+    >
+      <LogOut className="size-4" aria-hidden />
+      <span className="max-lg:hidden">Log out</span>
+    </button>
+  ) : (
+    <a href="#login" className={item}>
+      <LogIn className="size-4" aria-hidden />
+      Log in
+    </a>
+  )
+}
+
 export function Layout({
   page,
   children,
@@ -51,6 +75,8 @@ export function Layout({
   children: ReactNode
 }) {
   const nav = useRef<HTMLElement>(null)
+  const { logged_in } = useSession()
+  const showsSamples = !logged_in && SAMPLE_PAGES.includes(page)
 
   // On a phone the page links scroll sideways, so keep the active one visible.
   useEffect(() => {
@@ -71,14 +97,7 @@ export function Layout({
           </p>
           <div className="flex lg:hidden">
             <ThemeButton />
-            <button
-              type="button"
-              className={item}
-              onClick={logout}
-              aria-label="Log out"
-            >
-              <LogOut className="size-4" aria-hidden />
-            </button>
+            <SessionButton />
           </div>
         </div>
         <nav
@@ -100,13 +119,16 @@ export function Layout({
         </nav>
         <div className="mt-auto hidden flex-col gap-1 lg:flex">
           <ThemeButton />
-          <button type="button" className={item} onClick={logout}>
-            <LogOut className="size-4" aria-hidden />
-            Log out
-          </button>
+          <SessionButton />
         </div>
       </aside>
       <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 lg:px-8 lg:py-8">
+        {showsSamples && (
+          <p className="mb-6 rounded-lg bg-accent px-4 py-2.5 text-sm text-accent-foreground">
+            This is a demo. The customers and emails are invented, the answers
+            were written by the AI.
+          </p>
+        )}
         {children}
       </main>
     </div>
