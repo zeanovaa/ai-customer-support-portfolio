@@ -1,6 +1,7 @@
 # AI Customer Support - Portfolio Project
 
 This is one of my portfolio projects, go check out the others!
+
 🔗 **View Portfolio:** https://zeanovaa.github.io/portfolio/
 
 An email assistant for ZeaNova, a fictional home and outdoor store. It reads the support inbox, answers the questions its knowledge base covers, and passes the rest to a colleague.
