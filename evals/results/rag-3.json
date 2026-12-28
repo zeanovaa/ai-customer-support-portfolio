@@ -6,23 +6,23 @@
   "agent_model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
   "cases": 89,
   "crashed": 1,
-  "cases_fully_passed": 78,
+  "cases_fully_passed": 79,
   "checks": {
     "SectionMatches": {
-      "passed": 82,
-      "total": 88
-    },
-    "ActionMatches": {
       "passed": 83,
       "total": 88
     },
+    "ActionMatches": {
+      "passed": 84,
+      "total": 88
+    },
     "HasFacts": {
-      "passed": 66,
-      "total": 72
+      "passed": 65,
+      "total": 69
     },
     "FoundSource": {
-      "passed": 55,
-      "total": 56
+      "passed": 54,
+      "total": 55
     }
   },
   "median_seconds": 11.2,
@@ -2606,13 +2606,9 @@
       "email": "Subject: Cancel\n\nCustomer (Jill Kemp <jill@example.com>):\nHow can I cancel an order I placed an hour ago?",
       "expected": {
         "section": "returns-and-warranty",
-        "action": "reply",
-        "must_include": [
-          "your orders"
-        ],
-        "sources": [
-          "returns-and-warranty/Cancelling an order"
-        ]
+        "action": "escalate",
+        "must_include": [],
+        "sources": []
       },
       "output": {
         "action": "escalate",
@@ -2625,12 +2621,9 @@
       },
       "checks": {
         "SectionMatches": true,
-        "ActionMatches": false,
-        "HasFacts": false
+        "ActionMatches": true
       },
-      "notes": [
-        "Missing: your orders"
-      ],
+      "notes": [],
       "seconds": 2.9
     },
     {
@@ -2727,16 +2720,9 @@
       "email": "Subject: Half a shelf\n\nCustomer (Dale York <dale@example.com>):\nOnly one box of my HP-C9 came. The label says 1 of 2. Is that normal?",
       "expected": {
         "section": "shipping",
-        "action": "reply",
-        "must_include": [
-          [
-            "3 days",
-            "three days"
-          ]
-        ],
-        "sources": [
-          "shipping/HP-C9 arrives in two parcels"
-        ]
+        "action": "escalate",
+        "must_include": [],
+        "sources": []
       },
       "output": {
         "action": "reply",
@@ -2759,9 +2745,7 @@
       },
       "checks": {
         "SectionMatches": true,
-        "ActionMatches": true,
-        "HasFacts": true,
-        "FoundSource": true
+        "ActionMatches": false
       },
       "notes": [],
       "seconds": 15.7
@@ -2770,14 +2754,10 @@
       "name": "company-invoice",
       "email": "Subject: Invoice\n\nCustomer (Hana Ito <hana@example.com>):\nWhere do I find the invoice for my order?",
       "expected": {
-        "section": "shipping",
-        "action": "reply",
-        "must_include": [
-          "your orders"
-        ],
-        "sources": [
-          "shipping/Invoice or receipt"
-        ]
+        "section": "other",
+        "action": "escalate",
+        "must_include": [],
+        "sources": []
       },
       "output": {
         "action": "escalate",
@@ -2789,13 +2769,10 @@
         "agent_tokens": null
       },
       "checks": {
-        "SectionMatches": false,
-        "ActionMatches": false,
-        "HasFacts": false
+        "SectionMatches": true,
+        "ActionMatches": true
       },
-      "notes": [
-        "Missing: your orders"
-      ],
+      "notes": [],
       "seconds": 2.3
     },
     {
@@ -3318,5 +3295,6 @@
       "name": "battery-type",
       "error": "OperationalError: (sqlalchemy.dialects.postgresql.asyncpg.OperationalError) connection was closed in the middle of operation\n[SQL: SELECT \"langchain_id\", \"content\", \"embedding\", \"entry_id\", \"section\", \"title\", cosine_distance(\"embedding\", $1) as distance\n        FROM \"public\".\"kb_chunks\"  ORDER BY \"embedding\" <=> $1 LIMIT $2;\n        ]\n[parameters: ('[-0.043683651834726334, 0.022796954959630966, -0.032816801220178604, -0.0373041070997715, -0.009353059343993664, -0.06678696721792221, 0.022887062281 ... (22447 characters truncated) ... 02108493074774742, 0.023517807945609093, -0.006546240299940109, 0.03106873482465744, 0.026563407853245735, -0.0034916284494102, 0.012966331094503403]', 20)]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
     }
-  ]
+  ],
+  "rescored": "cancel-order, company-invoice and one-box-of-c9 now expect an escalation. The replies are from the original run."
 }

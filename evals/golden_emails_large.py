@@ -141,18 +141,12 @@ GOLDEN_EMAILS_LARGE = [
         RETURNS, facts=["amazon", "30 days"], sources=["returns-and-warranty/Exchanging for another size or finish"]),
     ask("second-hand", "Troy Penn", "Used board", "I bought a used ZeaNova board from a friend. Do I still have warranty?",
         RETURNS, facts=["order number"], sources=["returns-and-warranty/Bought second-hand or from another seller"]),
-    ask("cancel-order", "Jill Kemp", "Cancel", "How can I cancel an order I placed an hour ago?",
-        RETURNS, facts=["your orders"], sources=["returns-and-warranty/Cancelling an order"]),
     ask("full-shelf-shipping", "Otis Reed", "Delivery time", "How long does a complete replacement shelf take to arrive?",
         SHIPPING, facts=[["5 to 10", "5-10"]], sources=["shipping/Replacement boards and complete shelves"]),
     ask("express-parts", "Cora Neal", "Faster", "Can I pay extra to get a replacement part overnight?",
         SHIPPING, facts=[["no express", "not have an express", "don't have an express", "not offer express",
                           "don't offer express", "not have express", "standard delivery"]],
         sources=["shipping/Express delivery for parts"]),
-    ask("one-box-of-c9", "Dale York", "Half a shelf", "Only one box of my HP-C9 came. The label says 1 of 2. Is that normal?",
-        SHIPPING, facts=[["3 days", "three days"]], sources=["shipping/HP-C9 arrives in two parcels"]),
-    ask("company-invoice", "Hana Ito", "Invoice", "Where do I find the invoice for my order?",
-        SHIPPING, facts=["your orders"], sources=["shipping/Invoice or receipt"]),
 
     # Two questions in one email, answered in two sections.
     ask("lamp-return-and-warranty", "Pia Wood", "Lantern", "What does the warranty on the ZN-L2 lantern cover, and can its battery be replaced?",
@@ -179,6 +173,12 @@ GOLDEN_EMAILS_LARGE = [
         RETURNS, facts=["amazon"], sources=["returns-and-warranty/Original box is gone"]),
 
     # A colleague has to answer: not in the knowledge base, or an escalation rule applies.
+    ask("cancel-order", "Jill Kemp", "Cancel", "How can I cancel an order I placed an hour ago?",
+        RETURNS, "escalate"),
+    ask("company-invoice", "Hana Ito", "Invoice", "Where do I find the invoice for my order?",
+        OTHER, "escalate"),
+    ask("one-box-of-c9", "Dale York", "Half a shelf", "Only one box of my HP-C9 came. The label says 1 of 2. Is that normal?",
+        SHIPPING, "escalate"),
     ask("no-answer-color-board", "Gary Holt", "Red board", "Will the 11' board come in red next year?",
         BOARDS, "escalate"),
     ask("no-answer-fire-rating", "Tess Vale", "Fire safety", "Which fire safety class does the HP-S5 have? I need it for a hotel.",

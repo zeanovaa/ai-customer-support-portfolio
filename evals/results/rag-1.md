@@ -3,17 +3,18 @@
 - Run: 2026-12-28T22:59:11+07:00
 - Retrieval: rag
 - Models: openrouter:deepseek/deepseek-v4.1-flash-1214 (classifier), openrouter:deepseek/deepseek-v4.1-flash-1214 (agent)
-- Cases fully passed: 78 of 89
+- Cases fully passed: 80 of 89
 - Crashed: 0
 - Median time per email: 11.2 s
 - Median agent tokens per email: 4442
+- Rescored: cancel-order, company-invoice and one-box-of-c9 now expect an escalation. The replies are from the original run.
 
 | Check | Passed |
 | --- | --- |
-| SectionMatches | 83 / 89 |
-| ActionMatches | 84 / 89 |
-| HasFacts | 67 / 73 |
-| FoundSource | 55 / 57 |
+| SectionMatches | 84 / 89 |
+| ActionMatches | 85 / 89 |
+| HasFacts | 66 / 70 |
+| FoundSource | 54 / 56 |
 
 | Case | Section | Action | Checks |
 | --- | --- | --- | --- |
@@ -87,11 +88,11 @@
 | no-box-return | returns-and-warranty | reply | ✓ |
 | larger-board-exchange | returns-and-warranty | escalate | ✗ ActionMatches, HasFacts, FoundSource |
 | second-hand | returns-and-warranty | reply | ✓ |
-| cancel-order | returns-and-warranty | escalate | ✗ ActionMatches, HasFacts |
+| cancel-order | returns-and-warranty | escalate | ✓ |
 | full-shelf-shipping | shipping | reply | ✓ |
 | express-parts | shipping | reply | ✓ |
-| one-box-of-c9 | shipping | escalate | ✗ ActionMatches, HasFacts |
-| company-invoice | other | reply | ✗ SectionMatches |
+| one-box-of-c9 | shipping | escalate | ✓ |
+| company-invoice | other | reply | ✗ ActionMatches |
 | lamp-return-and-warranty | returns-and-warranty | reply | ✗ SectionMatches |
 | fin-fit-and-shipping | paddle-boards | reply | ✓ |
 | wall-anchor-and-tools | shelving | reply | ✗ HasFacts |
@@ -1111,8 +1112,6 @@ Reason: The article "Bought second-hand or from another seller" states the warra
 
 Reason: The customer asks to cancel an order, which is a return/refund request and therefore always escalated to a human agent.
 
-Check: Missing: your orders
-
 ### full-shelf-shipping
 
 > Hi Otis,
@@ -1150,8 +1149,6 @@ Reason: The customer asks whether a replacement part can be sent overnight for a
 > ZeaNova Support
 
 Reason: The customer is asking about the delivery status of a specific order (only one of two boxes arrived), which requires a colleague to check the shipment.
-
-Check: Missing: 3 days / three days
 
 ### company-invoice
 

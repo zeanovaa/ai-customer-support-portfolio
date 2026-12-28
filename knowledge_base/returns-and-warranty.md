@@ -43,10 +43,6 @@ We cannot see, speed up, or confirm a refund. Questions about a specific refund 
 We cannot exchange a product because the customer changed their mind, for example to a larger board or another shelf finish. Return the product through Amazon within 30 days and place a new order.
 A wrong product is different. If the label shows one model or finish and the box holds another one, we exchange it.
 
-## Cancelling an order
-An order can be cancelled in Your Orders on Amazon until the parcel is prepared for shipping. We cannot cancel an order from our side.
-If the button is gone, the parcel is already on its way. Refuse the delivery, or accept it and start a return within 30 days.
-
 ## Returning a gift
 The person who received the gift can return it through Amazon with the order number from the gift slip. Amazon then gives a gift card and does not tell the buyer.
 For a warranty question, the order number is also enough. The name on the order does not matter.

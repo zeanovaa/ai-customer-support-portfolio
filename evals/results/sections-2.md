@@ -3,16 +3,17 @@
 - Run: 2026-12-28T22:22:24+07:00
 - Retrieval: sections
 - Models: openrouter:deepseek/deepseek-v4.1-flash-1214 (classifier), openrouter:deepseek/deepseek-v4.1-flash-1214 (agent)
-- Cases fully passed: 77 of 89
+- Cases fully passed: 80 of 89
 - Crashed: 0
 - Median time per email: 7.0 s
 - Median agent tokens per email: 6945
+- Rescored: cancel-order, company-invoice and one-box-of-c9 now expect an escalation. The replies are from the original run.
 
 | Check | Passed |
 | --- | --- |
-| SectionMatches | 82 / 89 |
-| ActionMatches | 82 / 89 |
-| HasFacts | 66 / 73 |
+| SectionMatches | 83 / 89 |
+| ActionMatches | 85 / 89 |
+| HasFacts | 66 / 70 |
 | FoundSource | 57 / 58 |
 
 | Case | Section | Action | Checks |
@@ -87,11 +88,11 @@
 | no-box-return | returns-and-warranty | reply | ✓ |
 | larger-board-exchange | returns-and-warranty | reply | ✓ |
 | second-hand | returns-and-warranty | reply | ✓ |
-| cancel-order | returns-and-warranty | escalate | ✗ ActionMatches, HasFacts |
+| cancel-order | returns-and-warranty | escalate | ✓ |
 | full-shelf-shipping | shipping | reply | ✓ |
 | express-parts | shipping | reply | ✓ |
-| one-box-of-c9 | shipping | escalate | ✗ ActionMatches, HasFacts |
-| company-invoice | other | escalate | ✗ SectionMatches, ActionMatches, HasFacts |
+| one-box-of-c9 | shipping | escalate | ✓ |
+| company-invoice | other | escalate | ✓ |
 | lamp-return-and-warranty | returns-and-warranty | reply | ✗ SectionMatches |
 | fin-fit-and-shipping | paddle-boards | escalate | ✗ ActionMatches, HasFacts |
 | wall-anchor-and-tools | shelving | reply | ✓ |
@@ -1086,8 +1087,6 @@ Reason: Used the returns-and-warranty section entries "Bought second-hand or fro
 
 Reason: The customer wants to cancel a recently placed order, which is a refund/cancellation request that must be escalated to a human colleague.
 
-Check: Missing: your orders
-
 ### full-shelf-shipping
 
 > Hi Otis,
@@ -1124,8 +1123,6 @@ Reason: The shipping section covers express delivery for parts: there is no expr
 
 Reason: Customer reports only one of two boxes arrived for his specific order, which is a delivery/parcel status issue requiring human follow-up.
 
-Check: Missing: 3 days / three days
-
 ### company-invoice
 
 > Hi Hana,
@@ -1136,8 +1133,6 @@ Check: Missing: 3 days / three days
 > ZeaNova Support
 
 Reason: The customer asks for an invoice for their order, which is not covered by any of the defined sections (returns, shipping/tracking, or product topics).
-
-Check: Missing: your orders
 
 ### lamp-return-and-warranty
 

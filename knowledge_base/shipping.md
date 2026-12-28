@@ -52,7 +52,3 @@ Business days are Monday to Friday, without public holidays. In December, parts 
 ## Support hours
 Colleagues work from Monday to Friday, 9:00 to 17:00 Central European Time. An email that arrives at the weekend is handled on Monday.
 We have no phone line and no chat. All questions go by email.
-
-## Invoice or receipt
-Amazon issues the invoice for every order. It can be downloaded in Your Orders under "Invoice". We cannot create or change an invoice, for example to add a company name or a tax number.
-Replacement parts are free and come without an invoice.

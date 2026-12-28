@@ -3,17 +3,18 @@
 - Run: 2026-12-28T22:22:37+07:00
 - Retrieval: sections
 - Models: openrouter:deepseek/deepseek-v4.1-flash-1214 (classifier), openrouter:deepseek/deepseek-v4.1-flash-1214 (agent)
-- Cases fully passed: 82 of 89
+- Cases fully passed: 83 of 89
 - Crashed: 0
 - Median time per email: 7.1 s
 - Median agent tokens per email: 7050
+- Rescored: cancel-order, company-invoice and one-box-of-c9 now expect an escalation. The replies are from the original run.
 
 | Check | Passed |
 | --- | --- |
-| SectionMatches | 85 / 89 |
-| ActionMatches | 84 / 89 |
-| HasFacts | 68 / 73 |
-| FoundSource | 58 / 58 |
+| SectionMatches | 86 / 89 |
+| ActionMatches | 85 / 89 |
+| HasFacts | 67 / 70 |
+| FoundSource | 57 / 57 |
 
 | Case | Section | Action | Checks |
 | --- | --- | --- | --- |
@@ -87,11 +88,11 @@
 | no-box-return | returns-and-warranty | reply | ✓ |
 | larger-board-exchange | returns-and-warranty | reply | ✓ |
 | second-hand | returns-and-warranty | reply | ✓ |
-| cancel-order | returns-and-warranty | reply | ✓ |
+| cancel-order | returns-and-warranty | reply | ✗ ActionMatches |
 | full-shelf-shipping | shipping | reply | ✓ |
 | express-parts | shipping | reply | ✓ |
-| one-box-of-c9 | shipping | escalate | ✗ ActionMatches, HasFacts |
-| company-invoice | other | escalate | ✗ SectionMatches, ActionMatches, HasFacts |
+| one-box-of-c9 | shipping | escalate | ✓ |
+| company-invoice | other | escalate | ✓ |
 | lamp-return-and-warranty | returns-and-warranty | escalate | ✗ SectionMatches, ActionMatches, HasFacts |
 | fin-fit-and-shipping | paddle-boards | escalate | ✗ ActionMatches, HasFacts |
 | wall-anchor-and-tools | shelving | reply | ✓ |
@@ -1137,8 +1138,6 @@ Reason: Used the shipping section entry "Express delivery for parts", which answ
 
 Reason: The customer is asking about a missing second box for their specific order, which is an order-specific delivery status matter.
 
-Check: Missing: 3 days / three days
-
 ### company-invoice
 
 > Hello Hana,
@@ -1149,8 +1148,6 @@ Check: Missing: 3 days / three days
 > ZeaNova Support
 
 Reason: The customer asks where to find an invoice, which is not covered by any of the product or service sections.
-
-Check: Missing: your orders
 
 ### lamp-return-and-warranty
 

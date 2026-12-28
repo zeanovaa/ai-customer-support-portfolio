@@ -2,7 +2,8 @@
 
     uv run python -m evals.compare sections rag
 
-Reads evals/results/<group>-*.json and writes evals/results/comparison.md.
+Reads evals/results/<group>-*.json. Writes evals/results/comparison.md, and
+app/data/eval_summary.json for the dashboard.
 """
 
 import json
@@ -12,6 +13,8 @@ from pathlib import Path
 from statistics import mean
 
 RESULTS = Path(__file__).parent / "results"
+DASHBOARD_FILE = Path(__file__).parent.parent / "app" / "data" / "eval_summary.json"
+CHECKS = ("SectionMatches", "ActionMatches", "HasFacts", "FoundSource")
 
 
 def load(group: str) -> list[dict]:
@@ -25,7 +28,7 @@ def summary_rows(runs: list[dict]) -> dict[str, str]:
     rows = {"Runs": str(len(runs)), "Emails per run": str(runs[0]["cases"])}
     passed = [100 * run["cases_fully_passed"] / run["cases"] for run in runs]
     rows["Fully passed"] = f"{mean(passed):.1f}% ({min(passed):.1f} to {max(passed):.1f})"
-    for check in ("SectionMatches", "ActionMatches", "HasFacts", "FoundSource"):
+    for check in CHECKS:
         done = [run["checks"][check] for run in runs if check in run["checks"]]
         total = sum(c["total"] for c in done)
         rows[check] = f"{100 * sum(c['passed'] for c in done) / total:.1f}%" if total else "-"
@@ -33,6 +36,27 @@ def summary_rows(runs: list[dict]) -> dict[str, str]:
     rows["Median agent tokens"] = f"{mean(run['median_agent_tokens'] for run in runs):,.0f}"
     rows["Median seconds"] = f"{mean(run['median_seconds'] for run in runs):.1f}"
     return rows
+
+
+def dashboard_group(name: str, runs: list[dict]) -> dict:
+    def rate(check: str) -> float | None:
+        done = [run["checks"][check] for run in runs if check in run["checks"]]
+        total = sum(c["total"] for c in done)
+        return round(100 * sum(c["passed"] for c in done) / total, 1) if total else None
+
+    failed = failures(runs)
+    return {
+        "name": name,
+        "runs": len(runs),
+        "emails": runs[0]["cases"],
+        "last_run": max(run["created_at"] for run in runs),
+        "model": runs[0]["agent_model"],
+        "passed": round(mean(100 * run["cases_fully_passed"] / run["cases"] for run in runs), 1),
+        "checks": {check: rate(check) for check in CHECKS},
+        "tokens": round(mean(run["median_agent_tokens"] for run in runs)),
+        "seconds": round(mean(run["median_seconds"] for run in runs), 1),
+        "failures": {case: len(reasons) for case, reasons in failed.items()},
+    }
 
 
 def failures(runs: list[dict]) -> dict[str, list[str]]:
@@ -65,6 +89,9 @@ def main() -> None:
         lines.append(f"| {case} | {' | '.join(cells)} |")
     text = "\n".join(lines) + "\n"
     (RESULTS / "comparison.md").write_text(text, encoding="utf-8")
+    DASHBOARD_FILE.parent.mkdir(exist_ok=True)
+    summary = [dashboard_group(name, runs) for name, runs in groups.items()]
+    DASHBOARD_FILE.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(text)
 
 

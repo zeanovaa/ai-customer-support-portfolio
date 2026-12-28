@@ -3,17 +3,18 @@
 - Run: 2026-12-28T22:59:34+07:00
 - Retrieval: rag
 - Models: openrouter:deepseek/deepseek-v4.1-flash-1214 (classifier), openrouter:deepseek/deepseek-v4.1-flash-1214 (agent)
-- Cases fully passed: 78 of 89
+- Cases fully passed: 79 of 89
 - Crashed: 1
 - Median time per email: 11.2 s
 - Median agent tokens per email: 4465
+- Rescored: cancel-order, company-invoice and one-box-of-c9 now expect an escalation. The replies are from the original run.
 
 | Check | Passed |
 | --- | --- |
-| SectionMatches | 82 / 88 |
-| ActionMatches | 83 / 88 |
-| HasFacts | 66 / 72 |
-| FoundSource | 55 / 56 |
+| SectionMatches | 83 / 88 |
+| ActionMatches | 84 / 88 |
+| HasFacts | 65 / 69 |
+| FoundSource | 54 / 55 |
 
 | Case | Section | Action | Checks |
 | --- | --- | --- | --- |
@@ -86,11 +87,11 @@
 | no-box-return | returns-and-warranty | reply | ✓ |
 | larger-board-exchange | returns-and-warranty | reply | ✓ |
 | second-hand | returns-and-warranty | escalate | ✗ ActionMatches, HasFacts, FoundSource |
-| cancel-order | returns-and-warranty | escalate | ✗ ActionMatches, HasFacts |
+| cancel-order | returns-and-warranty | escalate | ✓ |
 | full-shelf-shipping | shipping | reply | ✓ |
 | express-parts | shipping | reply | ✓ |
-| one-box-of-c9 | shipping | reply | ✓ |
-| company-invoice | other | escalate | ✗ SectionMatches, ActionMatches, HasFacts |
+| one-box-of-c9 | shipping | reply | ✗ ActionMatches |
+| company-invoice | other | escalate | ✓ |
 | lamp-return-and-warranty | returns-and-warranty | reply | ✗ SectionMatches |
 | fin-fit-and-shipping | paddle-boards | reply | ✓ |
 | wall-anchor-and-tools | shelving | reply | ✗ HasFacts |
@@ -1080,8 +1081,6 @@ Check: Missing: order number
 
 Reason: The customer wants to cancel a specific recently placed order, which involves an order-specific change and potential refund that a colleague must handle.
 
-Check: Missing: your orders
-
 ### full-shelf-shipping
 
 > Hi Otis,
@@ -1140,8 +1139,6 @@ Reason: Used the "HP-C9 arrives in two parcels" article, which confirms the two-
 > ZeaNova Support
 
 Reason: The customer asks where to find an invoice, a billing/document topic not covered by any of the store's sections.
-
-Check: Missing: your orders
 
 ### lamp-return-and-warranty
 

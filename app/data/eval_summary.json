@@ -1,0 +1,66 @@
+[
+  {
+    "name": "sections",
+    "runs": 3,
+    "emails": 89,
+    "last_run": "2026-12-28T22:22:48+07:00",
+    "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+    "passed": 90.6,
+    "checks": {
+      "SectionMatches": 94.4,
+      "ActionMatches": 95.1,
+      "HasFacts": 94.3,
+      "FoundSource": 99.4
+    },
+    "tokens": 7053,
+    "seconds": 6.9,
+    "failures": {
+      "s5-box-length": 3,
+      "cancel-order": 1,
+      "lamp-return-and-warranty": 3,
+      "fin-fit-and-shipping": 3,
+      "german-smell": 2,
+      "no-answer-fire-rating": 3,
+      "pump-missing-no-order": 1,
+      "wrong-finish": 1,
+      "return-other-product": 2,
+      "pump-warranty-and-parts-shipping": 2,
+      "s3-width": 2,
+      "bathroom-shelf": 1,
+      "larger-board-exchange": 1
+    }
+  },
+  {
+    "name": "rag",
+    "runs": 3,
+    "emails": 89,
+    "last_run": "2026-12-28T22:59:34+07:00",
+    "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+    "passed": 89.9,
+    "checks": {
+      "SectionMatches": 94.7,
+      "ActionMatches": 96.2,
+      "HasFacts": 94.7,
+      "FoundSource": 97.6
+    },
+    "tokens": 4448,
+    "seconds": 11.2,
+    "failures": {
+      "wrong-finish": 2,
+      "bathroom-shelf": 2,
+      "move-shelf-height": 2,
+      "s5-box-length": 3,
+      "larger-board-exchange": 1,
+      "company-invoice": 1,
+      "lamp-return-and-warranty": 3,
+      "wall-anchor-and-tools": 3,
+      "no-answer-fire-rating": 3,
+      "return-other-product": 1,
+      "battery-type": 2,
+      "s3-width": 1,
+      "second-hand": 1,
+      "one-box-of-c9": 1,
+      "german-smell": 1
+    }
+  }
+]
